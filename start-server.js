@@ -53,7 +53,13 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/overlay" && req.method === "GET") return send(res, 200, readJson(OVERLAY_FILE, { visible:false, matchId:null }));
   if (url.pathname === "/api/overlay" && req.method === "POST") {
     return receiveJson(req, res, data => {
-      const state = { visible:!!data.visible, matchId:typeof data.matchId === "string" ? data.matchId : null };
+      const previous = readJson(OVERLAY_FILE, { visible:false, matchId:null, fontScale:1 });
+      const requestedScale = Number(data.fontScale);
+      const state = {
+        visible: data.visible === undefined ? !!previous.visible : !!data.visible,
+        matchId: data.matchId === undefined ? (previous.matchId || null) : (typeof data.matchId === "string" ? data.matchId : null),
+        fontScale: Number.isFinite(requestedScale) ? Math.min(1.4, Math.max(0.7, requestedScale)) : (previous.fontScale || 1)
+      };
       fs.writeFileSync(OVERLAY_FILE, JSON.stringify(state, null, 2));
       send(res, 200, { ok:true, ...state });
     });
