@@ -2143,50 +2143,5 @@
     "status": "Upcoming",
     "scoreA": null,
     "scoreB": null
-  },
-  {
-    "id": "BB-MATCH-POOLB",
-    "sport": "Basketball",
-    "round": "Pool B",
-    "date": "2026-12-18",
-    "time": "11:00",
-    "sideA": "Kerala",
-    "sideB": "AP & Telangana",
-    "scoreType": "points",
-    "nextMatchId": null,
-    "nextSlot": null,
-    "status": "Upcoming",
-    "scoreA": null,
-    "scoreB": null
-  },
-  {
-    "id": "FB-POOLB",
-    "sport": "Football",
-    "round": "Pool B",
-    "date": "2026-12-18",
-    "time": "15:30",
-    "sideA": "Kerala",
-    "sideB": "AP & Telangana",
-    "scoreType": "goals",
-    "nextMatchId": null,
-    "nextSlot": null,
-    "status": "Upcoming",
-    "scoreA": null,
-    "scoreB": null
-  },
-  {
-    "id": "HOC-POOLB",
-    "sport": "Hockey",
-    "round": "Pool B",
-    "date": "2026-12-18",
-    "time": "15:30",
-    "sideA": "Karnataka",
-    "sideB": "AP & Telangana",
-    "scoreType": "goals",
-    "nextMatchId": null,
-    "nextSlot": null,
-    "status": "Upcoming",
-    "scoreA": null,
-    "scoreB": null
   }
 ]
