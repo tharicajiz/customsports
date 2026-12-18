@@ -61,9 +61,11 @@ const server = http.createServer((req, res) => {
       const previous = readJson(OVERLAY_FILE, { visible:false, matchId:null, fontScale:1 });
       const requestedScale = Number(data.fontScale);
       const state = {
+        ...previous,
         visible: data.visible === undefined ? !!previous.visible : !!data.visible,
         matchId: data.matchId === undefined ? (previous.matchId || null) : (typeof data.matchId === "string" ? data.matchId : null),
-        fontScale: Number.isFinite(requestedScale) ? Math.min(1.4, Math.max(0.7, requestedScale)) : (previous.fontScale || 1)
+        fontScale: Number.isFinite(requestedScale) ? Math.min(1.4, Math.max(0.7, requestedScale)) : (previous.fontScale || 1),
+        gameTitle: data.gameTitle && typeof data.gameTitle === "object" ? { ...(previous.gameTitle || {}), ...data.gameTitle } : (previous.gameTitle || null)
       };
       writeJsonAtomic(OVERLAY_FILE, state);
       send(res, 200, { ok:true, ...state });
