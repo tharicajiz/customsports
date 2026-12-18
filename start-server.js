@@ -6,6 +6,8 @@ const PORT = Number(process.env.PORT || 8080);
 const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, "matches.json");
 const OVERLAY_FILE = path.join(ROOT, "overlay-state.json");
+const FIXTURES_FILE = path.join(ROOT, "fixtures.json");
+const TOURNAMENT_FILE = path.join(ROOT, "tournament-state.json");
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".svg":"image/svg+xml" };
 
 function readJson(file, fallback) {
@@ -45,6 +47,9 @@ const server = http.createServer((req, res) => {
       send(res, 200, { ok:true, count:data.length });
     });
   }
+  if (url.pathname === "/api/tournament" && req.method === "GET") return send(res, 200, readJson(TOURNAMENT_FILE, readJson(FIXTURES_FILE, [])));
+  if (url.pathname === "/api/tournament" && req.method === "POST") return receiveJson(req, res, data => { if (!Array.isArray(data)) return send(res, 400, { error:"Expected fixture array" }); fs.writeFileSync(TOURNAMENT_FILE, JSON.stringify(data, null, 2)); send(res, 200, { ok:true, count:data.length }); });
+  if (url.pathname === "/api/tournament/reset" && req.method === "POST") { try { fs.unlinkSync(TOURNAMENT_FILE); } catch {} return send(res, 200, readJson(FIXTURES_FILE, [])); }
   if (url.pathname === "/api/overlay" && req.method === "GET") return send(res, 200, readJson(OVERLAY_FILE, { visible:false, matchId:null }));
   if (url.pathname === "/api/overlay" && req.method === "POST") {
     return receiveJson(req, res, data => {
