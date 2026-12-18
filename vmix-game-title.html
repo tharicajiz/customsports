@@ -5,15 +5,15 @@
 #stage{position:absolute;left:4.2%;right:4.2%;bottom:7.2%;height:17%;display:flex;align-items:stretch;opacity:0;transform:translateY(18px);transition:opacity .25s ease,transform .25s ease}
 #stage.show{opacity:1;transform:translateY(0)}
 .accent{width:12px;background:linear-gradient(180deg,#f2d58c,#bd8b2f)}
-.panel{flex:1;min-width:0;background:linear-gradient(105deg,rgba(4,19,43,.97),rgba(10,43,83,.96));border-top:2px solid #d9b354;border-bottom:2px solid #d9b354;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:1.5vh 2.4vw;gap:2vw;box-shadow:0 8px 28px #0005}
-.left{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.7vh}
-.kicker{font-size:clamp(12px,1.1vw,21px);font-weight:800;letter-spacing:.22em;color:#e7c77b;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.title{font-size:clamp(25px,3vw,58px);font-weight:900;line-height:1.05;letter-spacing:.015em;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 8px #0008}
-.category{font-size:clamp(13px,1.35vw,25px);font-weight:800;letter-spacing:.18em;color:#e7c77b;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mark{height:72%;min-width:10vw;border-left:1px solid #d9b354;padding-left:2vw;display:flex;align-items:center;justify-content:center;color:#f3d58c;font-size:clamp(13px,1.2vw,23px);font-weight:900;letter-spacing:.14em;text-align:center}
+.panel{flex:1;min-width:0;background:linear-gradient(105deg,rgba(4,19,43,.97),rgba(10,43,83,.96));border-top:2px solid #d9b354;border-bottom:2px solid #d9b354;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5vh 2.4vw;gap:.8vh;box-shadow:0 8px 28px #0005}
+.left{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7vh;text-align:center}
+.tournament{width:100%;font-size:clamp(11px,.95vw,18px);font-weight:900;letter-spacing:.2em;color:#e7c77b;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.kicker{width:100%;font-size:clamp(12px,1.1vw,21px);font-weight:800;letter-spacing:.22em;color:#e7c77b;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.title{width:100%;font-size:clamp(25px,3vw,58px);font-weight:900;line-height:1.05;letter-spacing:.015em;color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 3px 8px #0008}
+.category{width:100%;font-size:clamp(13px,1.35vw,25px);font-weight:800;letter-spacing:.18em;color:#e7c77b;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
 @media(max-width:1000px){#stage{left:3%;right:3%;height:19%}.panel{padding:1vh 2vw}.mark{min-width:12vw}}
 </style></head><body>
-<div id="stage"><div class="accent"></div><div class="panel"><div class="left"><div class="kicker" id="sport">SOUTH ZONE CHAMPIONSHIP</div><div class="title" id="title">GAME TITLE</div><div class="category" id="category">MEN &amp; WOMEN</div></div><div class="mark" id="eventMark">SOUTH ZONE<br>2026–27</div></div></div>
+<div id="stage"><div class="accent"></div><div class="panel"><div class="tournament" id="tournamentTitle">55TH CENTRAL REVENUE SPORTS MEET 2026–27 · SOUTH ZONE</div><div class="left"><div class="kicker" id="sport">SPORT</div><div class="title" id="title">GAME TITLE</div><div class="category" id="category">MEN &amp; WOMEN</div></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 function clean(v){return String(v??'').trim()}
@@ -29,6 +29,6 @@ function splitRound(round,sport){
  const title=clean(base)||clean(sport)||suffix||raw;
  return {title,category:suffix?(category?category+' · '+suffix:suffix):category};
 }
-async function refresh(){try{const [tr,or]=await Promise.all([fetch('/api/tournament',{cache:'no-store'}),fetch('/api/overlay',{cache:'no-store'})]);if(!tr.ok||!or.ok)return;const fixtures=await tr.json(),state=await or.json(),m=fixtures.find(x=>x.id===state.matchId);if(!m){$('stage').classList.remove('show');return}const parts=splitRound(m.round,m.sport);$('sport').textContent=clean(m.sport)||'SOUTH ZONE CHAMPIONSHIP';$('title').textContent=parts.title;$('category').textContent=parts.category||'EVENT';$('eventMark').innerHTML='SOUTH ZONE<br>2026–27';$('stage').classList.add('show');requestAnimationFrame(()=>setFit($('title')))}catch(e){console.warn('Game title overlay refresh failed',e)}}
+async function refresh(){try{const [tr,or]=await Promise.all([fetch('/api/tournament',{cache:'no-store'}),fetch('/api/overlay',{cache:'no-store'})]);if(!tr.ok||!or.ok)return;const fixtures=await tr.json(),state=await or.json(),m=fixtures.find(x=>x.id===state.matchId);if(!m){$('stage').classList.remove('show');return}const parts=splitRound(m.round,m.sport);$('sport').textContent=clean(m.sport)||'SOUTH ZONE CHAMPIONSHIP';$('title').textContent=parts.title;$('category').textContent=parts.category||'EVENT';$('tournamentTitle').textContent='55TH CENTRAL REVENUE SPORTS MEET 2026–27 · SOUTH ZONE';$('stage').classList.add('show');requestAnimationFrame(()=>setFit($('title')))}catch(e){console.warn('Game title overlay refresh failed',e)}}
 window.addEventListener('resize',()=>setFit($('title')));refresh();setInterval(refresh,700);
 </script></body></html>
