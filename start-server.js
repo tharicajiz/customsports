@@ -14,6 +14,7 @@ function readJson(file, fallback) {
 }
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control":"no-store", "Access-Control-Allow-Origin":"*" });
+  if (Buffer.isBuffer(body)) return res.end(body);
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
 function receiveJson(req, res, callback) {
