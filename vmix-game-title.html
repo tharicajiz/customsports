@@ -20,13 +20,14 @@ function clean(v){return String(v??'').trim()}
 function setFit(el){let size=Math.min(58,Math.max(22,window.innerWidth*.03));el.style.fontSize=size+'px';while(el.scrollWidth>el.clientWidth&&size>16){size--;el.style.fontSize=size+'px'}}
 function splitRound(round,sport){
  const raw=clean(round)||'GAME TITLE';
- let title=raw,category='';
- const m=raw.match(/^(.*?)(?:\s+(Men\s*&\s*Women|Men|Women|Mixed))?(?:\s+(?:Final|Semi Final|Quarter Final|Pool\s+[A-Z]|Round\s*\d+))?$/i);
- if(m){title=clean(m[1])||raw;category=clean(m[2]);}
- if(!category){const g=raw.match(/\b(Men\s*&\s*Women|Men|Women|Mixed)\b/i);if(g)category=g[1]}
- const suffix=raw.match(/\b(Final|Semi Final|Quarter Final|Pool\s+[A-Z]|Round\s*\d+)\b/i);
- if(suffix)title=clean(title+' · '+suffix[1]);
- return {title,category};
+ const suffixMatch=raw.match(/\b(Semi Final|Quarter Final|Final|Pool\s+[A-Z]|Round\s*\d+)\b/i);
+ const suffix=suffixMatch?clean(suffixMatch[1]):'';
+ let base=suffix?clean(raw.replace(suffixMatch[0],'')):raw;
+ const genderMatch=base.match(/\b(Men\s*&\s*Women|Men|Women|Mixed)\b/i);
+ const category=genderMatch?clean(genderMatch[1]):'';
+ if(genderMatch)base=clean(base.replace(genderMatch[0],''));
+ const title=clean(base)||suffix||raw;
+ return {title,category:suffix?(category?category+' · '+suffix:suffix):category};
 }
 async function refresh(){try{const [tr,or]=await Promise.all([fetch('/api/tournament',{cache:'no-store'}),fetch('/api/overlay',{cache:'no-store'})]);if(!tr.ok||!or.ok)return;const fixtures=await tr.json(),state=await or.json(),m=fixtures.find(x=>x.id===state.matchId);if(!m){$('stage').classList.remove('show');return}const parts=splitRound(m.round,m.sport);$('sport').textContent=clean(m.sport)||'SOUTH ZONE CHAMPIONSHIP';$('title').textContent=parts.title;$('category').textContent=parts.category||'EVENT';$('eventMark').innerHTML='SOUTH ZONE<br>2026–27';$('stage').classList.add('show');requestAnimationFrame(()=>setFit($('title')))}catch(e){console.warn('Game title overlay refresh failed',e)}}
 window.addEventListener('resize',()=>setFit($('title')));refresh();setInterval(refresh,700);
