@@ -7,6 +7,14 @@ const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, "matches.json");
 const OVERLAY_FILE = path.join(ROOT, "overlay-state.json");
 const GAME_TITLE_FILE = path.join(ROOT, "game-title.json");
+const MANUAL_RESULTS_FILE = path.join(ROOT, "manual-results.json");
+const RESULT_DISPLAY_FILE = path.join(ROOT, "result-display.json");
+const DEFAULT_MANUAL_RESULTS = [
+  {id:"lt-men-sf1",sport:"Lawn Tennis",event:"Men’s Singles",round:"Semi-Final · Match 1",court:"Court 4",sideA:"Manish Suresh Kumar",sideB:"Sayyed Ali",winner:"Manish Suresh Kumar",score:"WON · Score not provided",scoreProvided:false},
+  {id:"football-sf1",sport:"Football",event:"",round:"Semi-Final · Match 1",court:"",sideA:"Income Tax Chennai",sideB:"Income Tax Bengaluru",winner:"Income Tax Chennai",score:"5–0",scoreProvided:true},
+  {id:"lt-women-sf4",sport:"Lawn Tennis",event:"Women’s Singles",round:"Semi-Final · Match 4",court:"Court 4",sideA:"Reshma Maruri (Telangana)",sideB:"Romila Singh Kadiyan (Karnataka)",winner:"Reshma Maruri (Telangana)",score:"8–1",scoreProvided:true},
+  {id:"badminton-men-doubles-sf1",sport:"Badminton",event:"Men’s Doubles",round:"Semi-Final · Match 1",court:"Court 1",sideA:"Vishnu & Akshay (Karnataka)",sideB:"Manish & Viro (AP & TG)",winner:"Vishnu & Akshay (Karnataka)",score:"21–12, 21–11",scoreProvided:true}
+];
 const FIXTURES_FILE = path.join(ROOT, "fixtures.json");
 const TOURNAMENT_FILE = path.join(ROOT, "tournament-state.json");
 const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".svg":"image/svg+xml" };
@@ -56,6 +64,22 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/tournament" && req.method === "GET") return send(res, 200, readJson(TOURNAMENT_FILE, readJson(FIXTURES_FILE, [])));
   if (url.pathname === "/api/tournament" && req.method === "POST") return receiveJson(req, res, data => { if (!Array.isArray(data)) return send(res, 400, { error:"Expected fixture array" }); writeJsonAtomic(TOURNAMENT_FILE, data); send(res, 200, { ok:true, count:data.length }); });
   if (url.pathname === "/api/tournament/reset" && req.method === "POST") { try { fs.unlinkSync(TOURNAMENT_FILE); } catch {} return send(res, 200, readJson(FIXTURES_FILE, [])); }
+
+  // Curated semifinal results, kept separate from fixture and match-result storage.
+  if (url.pathname === "/api/manual-results" && req.method === "GET") return send(res, 200, readJson(MANUAL_RESULTS_FILE, DEFAULT_MANUAL_RESULTS));
+  if (url.pathname === "/api/manual-results" && req.method === "POST") return receiveJson(req, res, data => {
+    if (!Array.isArray(data)) return send(res, 400, { error:"Expected results array" });
+    writeJsonAtomic(MANUAL_RESULTS_FILE, data);
+    send(res, 200, { ok:true, count:data.length });
+  });
+  if (url.pathname === "/api/result-display" && req.method === "GET") return send(res, 200, readJson(RESULT_DISPLAY_FILE, { visible:false, result:null }));
+  if (url.pathname === "/api/result-display" && req.method === "POST") return receiveJson(req, res, data => {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return send(res, 400, { error:"Expected display state" });
+    const state = data.visible === false ? { visible:false, result:null } : { visible:true, result:data.result && typeof data.result === "object" ? data.result : null };
+    if (state.visible && !state.result) return send(res, 400, { error:"Result is required" });
+    writeJsonAtomic(RESULT_DISPLAY_FILE, state);
+    send(res, 200, { ok:true, ...state });
+  });
   // Dedicated Admin Dashboard -> vMix Game Title data channel.
   if (url.pathname === "/api/game-title" && req.method === "GET") return send(res, 200, readJson(GAME_TITLE_FILE, {}));
   if (url.pathname === "/api/game-title" && req.method === "POST") {
