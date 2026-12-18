@@ -27,7 +27,7 @@ function splitRound(round,sport){
  const category=genderMatch?clean(genderMatch[1]):'';
  if(genderMatch)base=clean(base.replace(genderMatch[0],''));
  const title=clean(base)||clean(sport)||suffix||raw;
- return {title,category:suffix?(category?category+' · '+suffix:suffix):category};
+ return {title,category:category||suffix};
 }
 async function refresh(){try{const [tr,or]=await Promise.all([fetch('/api/tournament',{cache:'no-store'}),fetch('/api/overlay',{cache:'no-store'})]);if(!tr.ok||!or.ok)return;const fixtures=await tr.json(),state=await or.json(),m=fixtures.find(x=>x.id===state.matchId);if(!m){$('stage').classList.remove('show');return}const parts=splitRound(m.round,m.sport);$('sport').textContent=clean(m.sport)||'SOUTH ZONE CHAMPIONSHIP';$('title').textContent=parts.title;$('category').textContent=parts.category||'EVENT';$('tournamentTitle').textContent='55TH CENTRAL REVENUE SPORTS MEET 2026–27 · SOUTH ZONE';$('stage').classList.add('show');requestAnimationFrame(()=>setFit($('title')))}catch(e){console.warn('Game title overlay refresh failed',e)}}
 window.addEventListener('resize',()=>setFit($('title')));refresh();setInterval(refresh,700);
