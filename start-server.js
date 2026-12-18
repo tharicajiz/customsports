@@ -14,6 +14,11 @@ function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); }
   catch { return fallback; }
 }
+function writeJsonAtomic(file, data) {
+  const temp = file + ".tmp";
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2));
+  fs.renameSync(temp, file);
+}
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, { "Content-Type": type, "Cache-Control":"no-store", "Access-Control-Allow-Origin":"*" });
   if (Buffer.isBuffer(body)) return res.end(body);
@@ -43,12 +48,12 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/api/matches" && req.method === "POST") {
     return receiveJson(req, res, data => {
       if (!Array.isArray(data)) return send(res, 400, { error:"Expected an array of matches" });
-      fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+      writeJsonAtomic(DATA_FILE, data);
       send(res, 200, { ok:true, count:data.length });
     });
   }
   if (url.pathname === "/api/tournament" && req.method === "GET") return send(res, 200, readJson(TOURNAMENT_FILE, readJson(FIXTURES_FILE, [])));
-  if (url.pathname === "/api/tournament" && req.method === "POST") return receiveJson(req, res, data => { if (!Array.isArray(data)) return send(res, 400, { error:"Expected fixture array" }); fs.writeFileSync(TOURNAMENT_FILE, JSON.stringify(data, null, 2)); send(res, 200, { ok:true, count:data.length }); });
+  if (url.pathname === "/api/tournament" && req.method === "POST") return receiveJson(req, res, data => { if (!Array.isArray(data)) return send(res, 400, { error:"Expected fixture array" }); writeJsonAtomic(TOURNAMENT_FILE, data); send(res, 200, { ok:true, count:data.length }); });
   if (url.pathname === "/api/tournament/reset" && req.method === "POST") { try { fs.unlinkSync(TOURNAMENT_FILE); } catch {} return send(res, 200, readJson(FIXTURES_FILE, [])); }
   if (url.pathname === "/api/overlay" && req.method === "GET") return send(res, 200, readJson(OVERLAY_FILE, { visible:false, matchId:null }));
   if (url.pathname === "/api/overlay" && req.method === "POST") {
@@ -60,7 +65,7 @@ const server = http.createServer((req, res) => {
         matchId: data.matchId === undefined ? (previous.matchId || null) : (typeof data.matchId === "string" ? data.matchId : null),
         fontScale: Number.isFinite(requestedScale) ? Math.min(1.4, Math.max(0.7, requestedScale)) : (previous.fontScale || 1)
       };
-      fs.writeFileSync(OVERLAY_FILE, JSON.stringify(state, null, 2));
+      writeJsonAtomic(OVERLAY_FILE, state);
       send(res, 200, { ok:true, ...state });
     });
   }
