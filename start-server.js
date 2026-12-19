@@ -80,6 +80,15 @@ const server = http.createServer((req, res) => {
     writeJsonAtomic(RESULT_DISPLAY_FILE, state);
     send(res, 200, { ok:true, ...state });
   });
+  // Dedicated participant-name scrolling data channel for the 1920x1080 vMix page.
+  const SCROLL_TEXT_FILE = path.join(ROOT, "scroll-text.json");
+  if (url.pathname === "/api/scroll-text" && req.method === "GET") return send(res, 200, readJson(SCROLL_TEXT_FILE, { title:"PARTICIPANTS", text:"", speed:35 }));
+  if (url.pathname === "/api/scroll-text" && req.method === "POST") return receiveJson(req, res, data => {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return send(res, 400, { error:"Expected scroll text object" });
+    const state = { title:String(data.title || "PARTICIPANTS").trim().slice(0,160) || "PARTICIPANTS", text:String(data.text || "").slice(0,1500000), speed:Math.max(10,Math.min(180,Number(data.speed)||35)), updatedAt:new Date().toISOString() };
+    writeJsonAtomic(SCROLL_TEXT_FILE, state);
+    send(res, 200, { ok:true, state });
+  });
   // Dedicated Admin Dashboard -> vMix Game Title data channel.
   if (url.pathname === "/api/game-title" && req.method === "GET") return send(res, 200, readJson(GAME_TITLE_FILE, {}));
   if (url.pathname === "/api/game-title" && req.method === "POST") {
